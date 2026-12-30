@@ -1,17 +1,196 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>My Content</title>
+<html lang="zh-Hans"><head><meta charset="utf-8"><title>My Content</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F7FC;color:#102A66;font-family:"DM Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;text-align:center}
-main{padding:32px}
-h1{font-size:clamp(36px,8vw,64px);margin:0 0 12px}
-p{font-size:clamp(20px,4vw,28px);margin:0;color:#55617D}
-i{display:block;width:72px;height:8px;border-radius:4px;background:#00C8B4;margin:0 auto 28px}
-</style>
-</head>
-<body><main><i></i><h1>即将推出</h1><p lang="en">Coming Soon</p></main></body>
-</html>
+:root{--blue:#0D3B8E;--navy:#0D3B8E;--yel:#FFC107;--grn:#00A79D;--org:#FF7A59;--cream:#FFF8E8;--ink:#0D3B8E;--mut:color-mix(in srgb,#0D3B8E 78%,#fff);--line:color-mix(in srgb,#0D3B8E 18%,#fff)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{color-scheme:light;margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;padding-bottom:40px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:900}h2{font-size:22px;font-weight:900;line-height:1.3}h3{font-size:16px;font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);padding:8px 16px;font-weight:700}
+button.go,button.yes{background:var(--yel);border-color:var(--yel);color:var(--blue)}button.sun{background:var(--yel);border-color:var(--cream);color:var(--blue)}button.bad{border-color:var(--org);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;border:1.5px solid color-mix(in srgb,#0D3B8E 45%,#fff);border-radius:10px;padding:9px 12px;background:#fff}
+textarea{resize:vertical;line-height:1.65}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--yel);color:var(--blue);padding-top:20px;position:relative;overflow:hidden}header>.w{position:relative}header>svg{position:absolute;right:0;top:0;height:100%;width:min(60%,760px)}.br{display:inline-block;font-weight:900;font-size:17px;border-bottom:4px solid var(--org);margin-bottom:12px}
+.hd{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-bottom:22px}
+.hd p{margin-top:8px;color:var(--blue)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--blue);text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px 12px 0 0}
+nav a.on{background:var(--cream);color:var(--blue)}nav b{background:var(--org);color:var(--blue);border-radius:99px;padding:1px 8px;margin-left:5px;font-size:14px}
+main{padding-block:24px 40px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.bar>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.key{color:var(--mut);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:#fff;border-radius:14px;padding:10px}
+.day>h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.day.now{background:var(--yel)}
+.card{display:block;width:100%;text-align:left;padding:0;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;overflow:hidden;font-weight:400;box-shadow:0 1px 4px #0D3B8E22;margin-bottom:10px}
+.card:hover{box-shadow:0 4px 14px #0D3B8E38}.card .t{padding:9px 10px 11px;display:block}.card .t b{display:block;line-height:1.35;font-size:15px;margin:2px 0 7px}.card small{font-size:13px;color:var(--mut)}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;line-height:1.7}
+.st.wait{background:var(--yel);color:var(--navy)}.st.ok{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2.5px var(--grn)}.st.auto{background:var(--cream);color:var(--blue);box-shadow:inset 0 0 0 2px var(--yel)}.st.done{background:var(--grn);color:var(--blue)}.st.make{background:#fff;color:var(--mut)}.st.no{background:var(--org);color:var(--ink)}
+.art{display:block;position:relative;overflow:hidden;aspect-ratio:4/3;container-type:inline-size;background:var(--c1);color:var(--c2)}
+.art img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.art .h{position:absolute;left:7%;right:7%;top:8%;font-weight:900;font-size:10cqw;line-height:1.25;text-align:center}.art .h i{font-style:normal;color:var(--c3);background:var(--c5);border-radius:.15em;padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.art svg{position:absolute;left:50%;bottom:5%;height:46%;transform:translateX(-50%)}
+.art .n{display:none}
+.big .art{border-radius:14px}.big .art.im{aspect-ratio:4/5}.big .art.vd{aspect-ratio:9/16}.big .art img{object-position:50% 50%}
+.big .art .h{font-size:11.5cqw}.big .art svg{height:auto;width:62%;bottom:16%}.big .art .n{display:block;position:absolute;inset:auto 0 0;text-align:center;padding:3cqw;font-size:max(13px,4.6cqw);font-weight:700;background:var(--c4);color:var(--c6)}
+.big video{width:100%;border-radius:14px;display:block;background:var(--blue)}
+.list{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:16px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px}
+.row .art{border-radius:9px}.row b{font-size:18px;line-height:1.35}.row p{color:var(--mut);font-size:15px}.row .due{color:var(--ink);font-weight:700;background:var(--org);border-radius:6px;padding:0 8px;width:fit-content}
+.none{background:#fff;border-radius:14px;padding:36px 20px;text-align:center}
+.rule{margin-top:20px;background:#fff;border:1.5px solid var(--yel);border-radius:14px;padding:16px 18px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px}
+.f{display:grid;gap:18px}.f>div>label,.lb{display:block;font-weight:700;margin-bottom:6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px;border:1.5px solid color-mix(in srgb,#0D3B8E 45%,#fff);border-radius:10px;padding:6px 13px;cursor:pointer;font-weight:500}
+.pick input{width:18px;min-height:18px;height:18px;margin:0;accent-color:var(--blue);flex:none}.pick label:has(:checked){border-color:var(--blue);background:color-mix(in srgb,#FFC107 30%,#fff)}
+.warn{background:var(--cream);border:2px solid var(--org);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}.warn button{min-height:44px;margin:6px 6px 0 0;padding:4px 12px;background:#fff;border-color:var(--org);color:var(--ink)}
+.side{background:#fff;border:1.5px solid var(--yel);border-radius:16px;padding:20px;align-self:start}.side ol{padding-left:1.3em;margin:10px 0 0}.side li{margin-bottom:8px}
+dialog{border:3px solid var(--yel);padding:0;border-radius:18px;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);background:#fff;overflow:auto}dialog::backdrop{background:#FFF8E8E0}
+.dt{position:sticky;top:0;background:#fff;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1.5px solid var(--line)}
+.dt button{flex:none}.db{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding:20px}
+.act{position:sticky;bottom:0;background:#fff;border-top:1.5px solid var(--line);padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}.act .yes{margin-left:auto}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:13px;line-height:1.4}.steps div{border-top:5px solid var(--line);padding-top:6px;color:var(--mut)}.steps .on{border-color:var(--grn);color:var(--ink)}.steps b{display:block}
+details{border:1.5px solid var(--line);border-radius:12px;padding:0 14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--blue)}details[open]{padding-bottom:14px}details>*+*{margin-top:8px}
+.sc{display:grid;gap:8px}.sc textarea{min-height:66px}
+.u{display:grid;grid-template-columns:84px minmax(0,1fr) 100px;gap:12px;align-items:center;margin-top:14px}.u i{display:block;height:26px;border-radius:6px;background:var(--blue)}.u:nth-child(3) i{background:var(--grn)}.u span:last-child{text-align:right;font-weight:700}
+.tot{font-size:54px;font-weight:900;line-height:1.1;color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap;padding-right:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--blue);font-weight:700;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px);margin:0;border:2px solid var(--yel);inset-block-start:auto}
+@media(max-width:940px){.week{grid-template-columns:1fr}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px}.day>h3{display:block}.day.off{display:none}.day .cs{display:grid;gap:10px}.card{display:grid;grid-template-columns:120px minmax(0,1fr);margin:0}.card .art{aspect-ratio:auto;min-height:92px}.card .art img{position:absolute;inset:0}}
+@media(max-width:700px){.two,.db{grid-template-columns:1fr}.big{max-width:250px;margin:auto;width:100%}.row{grid-template-columns:92px minmax(0,1fr)}.row button{grid-column:1/-1}.act button{flex:1 1 40%;margin:0!important;padding-inline:8px}.card{grid-template-columns:96px minmax(0,1fr)}nav a{padding-inline:11px}}
+.tok{display:grid;gap:4px;border-radius:10px;padding:10px 12px;background:var(--cream);font-size:15px;margin-top:8px}.tok b.n{color:var(--blue)}
+.bal{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:12px 16px;margin-bottom:18px;background:var(--yel);font-weight:700}.bal.zero{background:var(--org)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}.pair>div{background:#fff;border-radius:14px;padding:16px 18px;border-top:8px solid var(--grn)}.pair>div+div{border-color:var(--org)}.pair ul{margin:8px 0 0;padding-left:1.2em}
+.vs{display:grid;gap:8px;margin-top:8px}.vs button{text-align:left;font-weight:400;color:var(--ink);white-space:pre-line;line-height:1.55;border-color:var(--grn)}.vs b{color:var(--blue)}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+#start{background:#fff;border-color:#fff}.day.now{background:#fff;box-shadow:inset 0 0 0 3px var(--yel)}.day.now>h3{background:var(--yel);border-radius:8px;padding:2px 8px;margin-inline:-2px}
+@media(max-width:940px){nav{background:var(--yel);box-shadow:0 0 0 40px var(--yel);clip-path:inset(0 -40px)}}
+.sum{background:#fff;border-radius:14px;overflow:hidden;font-size:16px}.sum th{background:var(--yel);padding:12px 16px}.sum td,.sum td:last-child{padding:13px 16px;text-align:left;vertical-align:middle;white-space:normal}.sum th:last-child{text-align:left;padding-right:16px}.tp{display:inline-block;font-weight:700;border-radius:6px;padding:1px 12px;background:var(--yel)}.trust .tp{background:var(--org)}
+@media(max-width:700px){.sum thead{display:none}.sum tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 14px;border-bottom:1px solid var(--line)}.sum td,.sum td:last-child{border:0;padding:3px 0}.sum td[data-l]{grid-column:1/-1}.sum td[data-l]::before{content:attr(data-l) "　";font-weight:700}}
+.day>h3 span{white-space:nowrap}@media(max-width:940px){.day>h3 span{display:block}}.art video{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;pointer-events:none}#gate{min-height:90vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:10px}#gate i{width:72px;height:8px;border-radius:4px;background:var(--yel)}</style></head><body>
+<div id="gate"><i></i><h1>正在打开…</h1><p>请稍等一下</p></div>
+<div id="app" hidden><header><svg viewBox="0 0 760 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M760 0v180H470C620 160 690 90 700 0z" fill="#FF7A59"/><path d="M760 0v180H560C680 150 728 80 730 0z" fill="#FFF8E8"/><path d="M430 180C600 160 680 90 688 0" fill="none" stroke="#00A79D" stroke-width="7"/></svg><div class="w"><span class="br"><span id="brand"></span></span><div class="hd"><div><h1 id="ttl"></h1><p id="sub"></p></div><button class="sun" id="start">开始审核</button></div>
+<nav aria-label="主菜单"><a href="#plan">本周计划</a><a href="#summary">发布时间表</a><a href="#review">待审核 <b id="cnt"></b></a><a href="#usage">AI token</a></nav></div></header>
+<main class="w" id="main"></main></div>
+<dialog id="dlg" aria-labelledby="dh"></dialog><div id="toast" popover="manual" role="status"></div>
+<script>{
+const API='https://n8n.automatx.io/webhook/automatx-content-page';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const H=36e5,DAY=24*H,KL=8*H,NEED='（需要 AI token）',WRITES=5,KIND={im:'图文',vd:'视频'},WD='日一二三四五六';
+// Names come from n8n after login: this file is public, so no customer names here.
+let W={brand:'',loan:'',trust:'',acc:{}};const PF={fbl:['loan','Facebook'],tt:['loan','TikTok'],th:['loan','Threads'],fbt:['trust','Facebook'],ig:['trust','Instagram']},CAT={loan:'贷款',trust:'传承'};
+const RISK=[[/(100%|百分之百|保证|包)批准|包过|稳批/g,'是否批准，由银行根据资料审核'],[/快速放款|即日放款|马上拿钱|急用钱找我/g,'先了解自己的情况，再决定'],[/免文件|免审核|不看\s*CCRIS/gi,'先整理好收入和还款资料'],[/黑名单也可以|信用不好也能借/g,'先了解自己的信用记录'],[/最低利息|超低利率|\d+(\.\d+)?\s*%/g,'比较总还款额'],[/债务清零|摆脱债务|减债|免还/g,'重新整理还款安排'],[/一定降低月供/g,'月供可能不同，也要看总利息和年限'],[/债务辅导|债务管理|债务顾问/g,'金融规划分享'],[/银行内部渠道|银行合作|代办费|先付手续费/g,''],[/避税|免税|逃债/g,'资产安排需要专业意见'],[/保本|投资机会|高回报/g,''],[/绝对安全|100%保障/g,'帮助家人更清楚您的安排'],[/最后机会|名额有限/g,'']];
+const risk=t=>RISK.flatMap(([re,to])=>(t.match(re)||[]).map(bad=>({bad,to}))).filter((r,i,a)=>a.findIndex(x=>x.bad===r.bad)===i);
+const G={q:'<circle cx="50" cy="50" r="40" fill="#FFF8E8"/><path d="M36 40q0-15 15-15t14 14q0 9-14 15v7" fill="none" stroke-width="8"/><circle cx="51" cy="74" r="3"/>',file:'<path d="M12 28h28l8 10h40v46H12z" fill="#FF7A59"/><path d="M24 14h48v40H24z" fill="#FFF8E8"/><path d="M33 26h30M33 37h20"/><path d="M12 46h76v38H12z" fill="#FFC107"/>',house:'<path d="M20 46h60v42H20z" fill="#FFF8E8"/><path d="M10 50 50 14l40 36z" fill="#FF7A59"/><path d="M42 62h16v26H42z" fill="#0D3B8E"/>',list:'<path d="M20 12h60v76H20z" fill="#FFF8E8"/><path d="m29 31 5 5 8-10M29 51l5 5 8-10M29 71l5 5 8-10M50 33h20M50 53h20M50 73h20"/>',two:'<path d="M6 32h16l5 7h19v43H6zM54 32h16l5 7h19v43H54z" fill="#FFC107"/><path d="M14 54h22M62 54h22" /><path d="m50 12 0 60" stroke="#FFF8E8"/>',sign:'<path d="M50 14v76" stroke-width="6"/><path d="M16 20h54l14 11-14 11H16z" fill="#FFF8E8"/><path d="M84 48H32L18 59l14 11h52z" fill="#FF7A59"/>',heart:'<path d="M50 86C8 58 10 22 32 20c10 0 16 8 18 14 2-6 8-14 18-14 22 2 24 38-18 66z" fill="#FF7A59"/>',car:'<path d="M8 50l12-4 12-20h34l14 20 12 4v22H8z" fill="#FF7A59"/><path d="M36 33h11v13H29zM53 33h10l8 13H53z" fill="#FFF8E8"/><circle cx="28" cy="72" r="10" fill="#FFF8E8"/><circle cx="72" cy="72" r="10" fill="#FFF8E8"/>',phone:'<rect x="28" y="8" width="44" height="84" rx="8" fill="#FFF8E8"/><path d="M37 26h26M37 40h26M37 54h16M45 82h10"/>',coin:'<ellipse cx="50" cy="76" rx="34" ry="12" fill="#FFC107"/><ellipse cx="50" cy="60" rx="34" ry="12" fill="#FFC107"/><ellipse cx="50" cy="44" rx="34" ry="12" fill="#FFC107"/><ellipse cx="50" cy="28" rx="34" ry="12" fill="#FFC107"/>'};
+const pal={loan:[['#FFC107','#0D3B8E','#0D3B8E','#fff','#fff','#0D3B8E'],['#fff','#0D3B8E','#0D3B8E','#FFC107','#FFC107','#0D3B8E']],trust:[['#FFF8E8','#0D3B8E','#0D3B8E','#FF7A59','#FF7A59','#0D3B8E'],['#FF7A59','#0D3B8E','#0D3B8E','#FFF8E8','#FFF8E8','#0D3B8E']]};
+let S={now:Date.now(),posts:[],used:[]},LOGIN='',D=null,tab='plan',wk=null,busy=false,skew=0;
+const now=()=>Date.now()+skew,find=id=>S.posts.find(p=>p.id===id),plain=t=>String(t).replace(/\*\*/g,'');
+// All times are Malaysia time, whatever the device is set to.
+const two=n=>String(n).padStart(2,'0'),kl=t=>new Date(t+KL),day0=t=>Math.floor((t+KL)/DAY)*DAY-KL,mon=t=>{const d=day0(t);return d-((kl(d).getUTCDay()+6)%7)*DAY};
+const tm=t=>`${two(kl(t).getUTCHours())}:${two(kl(t).getUTCMinutes())}`,dm=t=>`${kl(t).getUTCMonth()+1}月${kl(t).getUTCDate()}日`,dt=t=>`${dm(t)}（${WD[kl(t).getUTCDay()]}）${tm(t)}`;
+const loc=t=>kl(t).toISOString().slice(0,16),unloc=v=>v?Date.parse(v+':00+08:00'):0;
+const rel=t=>{const g=(day0(t)-day0(now()))/DAY;return g===0?'今天 '+tm(t):g===1?'明天 '+tm(t):dt(t)};
+const hl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<i>$1</i>');
+const failed=p=>(p.live||[]).some(x=>x.s==='failed');
+function state(p){
+ if(p.off)return['no','已取消'];
+ if(p.at<=now())return p.ap?failed(p)?['no','有平台没发出']:['done','已发布']:['no','没有发布'];
+ if(!p.media.length)return['make','制作中'];
+ if(p.ap)return p.lost||failed(p)?['no','需要检查']:['ok','已批准'];
+ return['wait','待审核'];
+}
+const pend=()=>S.posts.filter(p=>state(p)[1]==='待审核').sort((a,b)=>a.at-b.at);
+const locked=p=>p.at<=now()||(!!p.ap&&p.at-now()<H);
+const chip=p=>{const s=state(p);return`<span class="st ${s[0]}">${s[1]}</span>`};
+function art(p){const m=p.media[0],c=pal[p.cat][0];
+ return`<span class="art ${p.ty}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]};--c4:${c[3]};--c5:${c[4]};--c6:${c[5]}">${m?m.type.startsWith('video')?`<video src="${esc(m.url)}#t=2.2" preload="metadata" muted playsinline tabindex="-1" aria-label="${esc(plain(p.title))}"></video>`:`<img src="${esc(m.url)}" alt="${esc(plain(p.title))}">`:`<span class="h">${hl(p.title)}</span><svg viewBox="0 0 100 100" stroke="#0D3B8E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${G[p.art]||G.q}</svg><span class="n">${esc(W[p.cat])}</span>`}</span>`}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.hidePopover()}catch{}try{t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},5000)}
+function head(){const n=pend();
+ $('#ttl').textContent=n.length?`有 ${n.length} 篇内容等您审核`:'没有等您审核的内容';
+ $('#sub').textContent=n.length?`最早的一篇：${rel(n[0].at)} 发布`:'新的内容准备好后，会出现在这里';
+ $('#start').hidden=!n.length;$('#cnt').textContent=n.length;$('#cnt').hidden=!n.length;
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+const V={
+plan(){const m=wk,ws=S.posts.map(p=>mon(p.at)).concat(mon(now())),lo=Math.min(...ws),hi=Math.max(...ws);
+ return`<div class="bar"><div><button id="pv" aria-label="上一周" ${m<=lo?'disabled':''}>‹</button><h2>${dm(m)} 至 ${dm(m+6*DAY)}</h2><button id="nx" aria-label="下一周" ${m>=hi?'disabled':''}>›</button></div><p class="key">点一篇内容，就可以查看和修改</p></div>
+ <div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=m+i*DAY,ps=S.posts.filter(p=>p.at>=d&&p.at<d+DAY).sort((a,b)=>a.at-b.at);
+ return`<section class="day ${day0(now())===d?'now':''} ${ps.length?'':'off'}"><h3><span>周${WD[kl(d).getUTCDay()]}</span> <span>${kl(d).getUTCDate()}日</span></h3><div class="cs">${ps.map(p=>`<button class="card" data-o="${esc(p.id)}">${art(p)}<span class="t"><small>${tm(p.at)} · ${CAT[p.cat]}${KIND[p.ty]}</small><b>${esc(plain(p.title))}</b>${chip(p)}</span></button>`).join('')}</div></section>`}).join('')}</div>
+ <p class="rule"><b>审核规则：</b>每一篇都要您批准，才会发布。发布前1小时，您还可以修改或取消。修改过的内容，需要再批准一次。</p>`},
+review(){const n=pend();return n.length?`<div class="list">${n.map(p=>`<div class="row">${art(p)}<div><b>${esc(plain(p.title))}</b><p>${dt(p.at)} 发布 · ${CAT[p.cat]}${KIND[p.ty]}</p><p class="${p.at-now()<=DAY?'due':''}">您批准后才会发布</p></div><button class="go" data-o="${esc(p.id)}">审核</button></div>`).join('')}</div>`:'<div class="none"><h2>没有等您审核的内容</h2><p>可以到“本周计划”查看已经排好的内容。</p></div>'},
+summary(){const R=Object.entries(PF).map(([k,[c,f]])=>[c,f,esc(W.acc[k])]),D={loan:['周一、周五','周三、周六'],trust:['周二、周六','周四、周日']};
+ return`<h2 style="margin-bottom:6px">每周 8 篇：贷款 4 篇，传承 4 篇</h2><p style="margin-bottom:16px">图文在中午 12 点发布，视频在晚上 8 点发布。</p>
+ <table class="sum"><thead><tr><th>平台</th><th>主题</th><th>图文（中午12点）</th><th>视频（晚上8点）</th></tr></thead><tbody>${R.map(([c,p,n])=>`<tr class="${c}"><td><b>${p}</b><br>${n}</td><td><span class="tp">${CAT[c]}</span></td><td data-l="图文 12:00">${D[c][0]}</td><td data-l="视频 20:00">${D[c][1]}</td></tr>`).join('')}</tbody></table>
+ <p class="rule"><b>特别安排：</b>12月31日晚上8点和1月1日早上9点，所有平台都会发布新年祝福。平时的时间表从1月2日继续。</p>`},
+usage(){const l=[...S.used].sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));
+ return`<div class="pair" style="margin-top:0"><div><h2>自己修改：不需要 AI token</h2><ul><li>自己打字修改文案</li><li>换平台</li><li>换日期和时间</li><li>批准或取消</li></ul></div><div><h2>请 AI 制作：需要 AI token</h2><ul><li>请 AI 换个写法</li><li>制作图文和视频</li></ul></div></div>
+ <h2 style="margin:26px 0 8px">AI token 明细</h2>${l.length?`<table><thead><tr><th>日期</th><th>内容</th></tr></thead><tbody>${l.map(x=>`<tr><td>${dm(Date.parse(x.t))} ${tm(Date.parse(x.t))}</td><td>${esc(x.what)}</td></tr>`).join('')}</tbody></table>`:'<p>还没有记录。</p>'}<p class="key" style="margin-top:12px">余额和充值，请到 AutomatX 的 Settings → Billing 查看。</p>`}};
+function draw(){head();$('#main').innerHTML=V[tab]()}
+const warn=(r,f)=>r.length?`<div class="warn">这些字眼可能让账号受限，请先修改：<br>${r.map(x=>`<button type="button" data-fix="${esc(x.bad)}" data-f="${f}">${x.to?`“${esc(x.bad)}” 换成 “${esc(x.to)}”`:`删除 “${esc(x.bad)}”`}</button>`).join('')}</div>`:'';
+const F={main:['#c-main','#w-main'],tt:['#c-tt','#w-tt'],th:['#c-th','#w-th']},uses=f=>f==='main'?D.ch.some(c=>['fbl','fbt','ig'].includes(c)):D.ch.includes(f);
+function open(id){const p=find(id);if(!p)return;D={id,main:p.main,tt:p.tt||'',th:p.th||p.main,ch:[...p.ch],at:p.at};pop();if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
+const dirty=p=>D.main!==p.main||D.tt!==(p.tt||'')||D.th!==(p.th||p.main)||D.at!==p.at||[...D.ch].sort().join()!==[...p.ch].sort().join();
+const aiBox=f=>`<details id="ai-${f}"><summary>AI 换个写法${NEED}</summary><label for="wish-${f}" class="lb">想要什么感觉？可以不写</label><input id="wish-${f}" maxlength="60" placeholder="例如：短一点、温暖一点"><button data-vary="${f}" style="margin-top:8px">请 AI 写 3 个版本</button><p class="key" id="left-${f}"></p><div class="vs" id="vs-${f}"></div></details>`;
+const field=(f,label,rows,dis)=>`<div id="box-${f}"><label for="c-${f}">${label}</label><textarea id="c-${f}" data-c="${f}" rows="${rows}" ${dis}>${esc(D[f])}</textarea><div id="w-${f}"></div>${dis?'':aiBox(f)}</div>`;
+function pop(){const p=find(D.id),s=state(p),L=locked(p)||p.off,dis=L?'disabled':'',m=p.media[0];
+ const why=p.off?'这篇已取消，不会发布。':s[1]==='已发布'?'这篇已经发布。要修改，请到社交平台上改。':s[1]==='有平台没发出'?'有一个平台没有发出，我们会检查。':s[1]==='没有发布'?'时间已过，还没批准，所以没有发布。要发布的话，请联系我们改时间。':locked(p)?'离发布不到1小时，不能再修改。':s[1]==='需要检查'?'这篇在发布系统里找不到，请再按一次批准。':!m?`${KIND[p.ty]==='视频'?'视频':'图片'}还在制作中。您可以先修改文案，做好后再批准。`:'';
+ const media=m?m.type.startsWith('video')?`<video controls playsinline preload="metadata" src="${esc(m.url)}#t=2.2"></video>`:`<img src="${esc(m.url)}" alt="${esc(plain(p.title))}" style="width:100%;border-radius:14px;display:block">`:art(p);
+ $('#dlg').innerHTML=`<div class="dt"><div><h2 id="dh">${esc(plain(p.title))}</h2>${chip(p)} <span class="key">${CAT[p.cat]}${KIND[p.ty]}</span></div><button data-a="close">关闭</button></div>
+ <div class="db"><div class="big">${media}</div><div class="f">${why?`<p class="rule" style="margin:0">${why}</p>`:''}
+ ${L?'':'<div class="tok" style="margin:0"><span>自己修改：<b class="n">不需要 AI token</b></span></div>'}
+ ${field('main','Facebook / Instagram 文案',9,dis)}${field('tt','TikTok 文案',3,dis)}${field('th','Threads 文案',5,dis)}
+ <div><span class="lb">发布到</span><fieldset ${dis} style="border:0;padding:0;margin:0"><div class="pick">${Object.entries(PF).map(([k,v])=>`<label><input type="checkbox" name="dc" value="${k}" ${D.ch.includes(k)?'checked':''}>${v[1]} ${esc(W.acc[k])}</label>`).join('')}</div></fieldset></div>
+ <div><label for="d-at">发布时间（马来西亚时间）</label><input type="datetime-local" id="d-at" value="${loc(D.at)}" min="${loc(now())}" ${dis}><div id="w-at"></div></div>
+ ${L?'':`<p class="key">想换图片、视频或主题？请 WhatsApp 告诉我们。</p>`}</div></div>
+ <div class="act">${p.off?p.at>now()?'<button class="go" data-a="restore">恢复这篇</button>':'':L?'':`<button class="bad" data-a="cancel">取消发布</button><button data-a="save" id="b-sv">只保存</button><button class="yes" data-a="ok" id="b-ok"></button>`}</div>`;
+ bits()}
+function bits(){const p=D&&find(D.id);if(!p)return;const L=locked(p)||p.off;
+ for(const f in F){$('#box-'+f).hidden=!uses(f);$(F[f][1]).innerHTML=L||!uses(f)?'':warn(risk(D[f]),f)+(f==='th'&&[...D.th].length>500?'<div class="warn">Threads 最多500字，请写短一点。</div>':'')}
+ if(L)return;
+ const late=!(D.at>now()+6e5),dy=dirty(p),bad=Object.keys(F).some(f=>uses(f)&&(risk(D[f]).length||!D[f].trim()))||(uses('th')&&[...D.th].length>500);
+ $('#w-at').innerHTML=late?'<div class="warn">请选10分钟以后的时间。</div>':D.ch.length?'':'<div class="warn">请至少选一个平台。</div>';
+ const ok=$('#b-ok'),sv=$('#b-sv');ok.textContent=busy?'请稍等…':dy?'保存并批准':'批准';ok.hidden=!!p.ap&&!dy&&state(p)[1]!=='需要检查';ok.disabled=busy||bad||late||!D.ch.length||!p.media.length;
+ sv.hidden=!dy;sv.disabled=busy||late||!D.ch.length;$('#dlg [data-a=cancel]').disabled=busy;
+ const n=WRITES-(p.wr||0);for(const f in F){$('#left-'+f).textContent=`这篇还可以请 AI 写 ${n} 次`;$(`[data-vary=${f}]`).disabled=busy||n<=0||!D[f].trim()}}
+async function call(action,id,d){const p=find(id);
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:LOGIN,action,id,rev:p?p.rev:0,d})});
+ const j=await r.json();if(j.login===false)throw Object.assign(new Error('login'),{why:j.why});
+ if(!Array.isArray(j.posts))throw new Error('reply');skew=j.now-Date.now();S=j;if(j.who){W=j.who;$('#brand').textContent=W.brand}return j}
+async function act(action,d){if(busy||!D)return;const id=D.id;busy=true;bits();let j;
+ try{j=await call(action,id,d)}catch(e){busy=false;bits();toast('连接不到，不确定有没有保存。请重新打开页面看一看。');return}
+ busy=false;draw();toast(j.msg);if(!D||D.id!==id)return;
+ if(!j.ok){const mine={...D};pop();if(find(id)&&!locked(find(id))){D=mine;for(const f in F)$(F[f][0]).value=D[f];document.querySelectorAll('[name=dc]').forEach(c=>c.checked=D.ch.includes(c.value));$('#d-at').value=loc(D.at);bits()}return}
+ if(action==='ok'||action==='cancel')$('#dlg').close();else open(id)}
+const edits=()=>({main:D.main,tt:D.tt,th:D.th,ch:D.ch,at:D.at});
+let vs=[];
+async function vary(f){if(busy)return;const id=D.id,box=()=>D&&D.id===id&&$('#vs-'+f);busy=true;bits();box().innerHTML='<p class="key">AI 正在写，大约半分钟…</p>';let j;
+ try{j=await call('vary',id,{field:f,text:D[f],wish:$('#wish-'+f).value})}catch{busy=false;bits();if(box())box().innerHTML='<p class="key">连接不到，请稍后再试。</p>';return}
+ busy=false;bits();if(!box())return;if(!j.ok||!j.variants){box().innerHTML=`<p class="key">${esc(j.msg)}</p>`;return}
+ vs=j.variants;box().innerHTML='<p class="key">点一个版本来使用。</p>'+vs.map((v,i)=>`<button data-use="${i}" data-f="${f}"><b>${esc(v.name)}</b>\n${esc(v.text)}</button>`).join('')}
+$('#dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;const a=b.dataset.a;
+ if(a==='close')$('#dlg').close();else if(a==='save'||a==='ok')act(a,edits());else if(a)act(a,{});
+ if(b.dataset.vary)vary(b.dataset.vary);
+ if(b.dataset.use){const f=b.dataset.f;D[f]=vs[b.dataset.use].text;$(F[f][0]).value=D[f];$('#vs-'+f).innerHTML='';$('#ai-'+f).open=false;toast('已放进文案，您可以再修改，然后批准');bits()}
+ if(b.dataset.fix){const f=b.dataset.f,x=risk(b.dataset.fix)[0];D[f]=D[f].replaceAll(b.dataset.fix,x?x.to:'');$(F[f][0]).value=D[f];bits()}});
+$('#dlg').addEventListener('input',e=>{const t=e.target;if(t.dataset.c)D[t.dataset.c]=t.value;else if(t.id==='d-at')D.at=unloc(t.value);else if(t.name==='dc')D.ch=[...document.querySelectorAll('[name=dc]:checked')].map(x=>x.value);else return;bits()});
+$('#dlg').addEventListener('close',()=>{if($('#dlg').open)return;D=null;draw()});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)open(b.dataset.o);if(b.id==='pv'){wk-=7*DAY;draw()}if(b.id==='nx'){wk+=7*DAY;draw()}});
+$('#start').onclick=()=>{const p=pend()[0];if(p)open(p.id)};
+const route=()=>{const h=location.hash.slice(1);tab=Object.hasOwn(V,h)?h:'plan';if(LOGIN&&wk!==null)draw()};addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+// Login: AutomatX (the page around this one) hands over a locked note saying who is signed in. Only n8n can open it.
+// Before launch every blocked visit just says Coming Soon. Set to true when Preview lock goes off in n8n.
+const LAUNCHED=false;
+const say=(a,b)=>{if(!LAUNCHED){console.info(a,b);a='即将推出';b='Coming Soon'}$('#gate').innerHTML=`<i></i><h1>${a}</h1><p>${b}</p>`;$('#gate').hidden=false;$('#app').hidden=true};
+let asks=0;const ask=()=>{if(LOGIN)return;if(asks++>12)return say('请从 AutomatX 打开','请在 AutomatX 左边的菜单，点 My Content。');try{parent.postMessage({message:'REQUEST_USER_DATA'},'*')}catch{}setTimeout(ask,900)};
+addEventListener('message',async e=>{const d=e.data||{};if(LOGIN||e.source!==parent||d.message!=='REQUEST_USER_DATA_RESPONSE'||typeof d.payload!=='string')return;LOGIN=d.payload;
+ try{await call('list','',{});wk=mon(now());$('#gate').hidden=true;$('#app').hidden=false;route()}
+ catch(x){x.why==='soon'?say('即将推出','Coming Soon'):x.message==='login'?say('打不开这个页面','请重新登录 AutomatX，再打开一次。'):say('暂时连接不到','请过几分钟，再打开一次。')}});
+parent===window?say('请从 AutomatX 打开','请在 AutomatX 左边的菜单，点 My Content。'):ask();
+}
+</script></body></html>
