@@ -120,7 +120,7 @@ function head(){const n=pend();
  $('#start').hidden=!n.length;$('#cnt').textContent=n.length;$('#cnt').hidden=!n.length;$('#tcnt').hidden=!wks().some(open1);
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 const span=t=>`${dm(t.at)} 至 ${dm(t.at+6*DAY)}`;
-const note=()=>wks().filter(open1).map(t=>`<div class="ask"><div><b>${span(t)}的主题，请在 ${dt(t.due)} 前确认</b><p>到时还没有回复，就当作您同意，我们会按这些主题制作。</p></div><button class="go" data-t="1">查看主题</button></div>`).join('');
+const note=()=>(S.low?'<div class="ask"><div><b>AI token 不足，请充值</b><p>新的图片和视频先暂停制作，充值后会自动继续。自己修改、批准和已批准的帖子不受影响。</p></div></div>':'')+wks().filter(open1).map(t=>`<div class="ask"><div><b>${span(t)}的主题，请在 ${dt(t.due)} 前确认</b><p>到时还没有回复，就当作您同意，我们会按这些主题制作。</p></div><button class="go" data-t="1">查看主题</button></div>`).join('');
 let TD={};
 // Ad-hoc form. Kept here so a redraw never loses what she typed.
 const DEF={loan:['fbl','tt','th'],trust:['fbt','ig']},blank=()=>({by:'own',title:'',cat:'loan',ty:'im',main:'',wish:'',ch:[...DEF.loan],at:Math.ceil((now()+36e5)/18e5)*18e5,file:null});let N=null;
