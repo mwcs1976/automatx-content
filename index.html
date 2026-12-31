@@ -77,11 +77,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .ask{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#fff;border:3px solid var(--yel);border-radius:14px;padding:16px 20px;margin-bottom:20px}.ask b{font-size:18px}.ask p{margin:4px 0 0}.ask .go{flex:none}.tl{background:#fff;border-radius:14px;padding:4px 20px}.tr{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid #DCE3F2}.tr:last-child{border:0}.tr label{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.tr input{width:100%;font-weight:700}.tr p{margin:4px 0 0}.tp2{background:var(--yel);border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700}.trust .tp2{background:#FF7A59}.act2{margin-top:18px}.wkt{margin-bottom:36px}@media(max-width:640px){.ask,.tr{display:block}.ask .go{margin-top:12px;width:100%}.tr label{margin-bottom:8px}.act2 button{width:100%}}.day>h3 span{white-space:nowrap}@media(max-width:940px){.day>h3 span{display:block}}.art video{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;pointer-events:none}#gate{min-height:90vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:10px}#gate i{width:72px;height:8px;border-radius:4px;background:var(--yel)}</style></head><body>
 <div id="gate"><i></i><h1>正在打开…</h1><p>请稍等一下</p></div>
 <div id="app" hidden><header><svg viewBox="0 0 760 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M760 0v180H470C620 160 690 90 700 0z" fill="#FF7A59"/><path d="M760 0v180H560C680 150 728 80 730 0z" fill="#FFF8E8"/><path d="M430 180C600 160 680 90 688 0" fill="none" stroke="#00A79D" stroke-width="7"/></svg><div class="w"><span class="br"><span id="brand"></span></span><div class="hd"><div><h1 id="ttl"></h1><p id="sub"></p></div><button class="sun" id="start">开始审核</button></div>
-<nav aria-label="主菜单"><a href="#plan">本周计划</a><a href="#summary">发布时间表</a><a href="#topics">主题<b id="tcnt" hidden>!</b></a><a href="#review">待审核 <b id="cnt"></b></a><a href="#usage">AI token</a></nav></div></header>
+<nav aria-label="主菜单"><a href="#plan">本周计划</a><a href="#summary">发布时间表</a><a href="#topics">主题<b id="tcnt" hidden>!</b></a><a href="#review">待审核 <b id="cnt"></b></a><a href="#adhoc">临时发文</a><a href="#usage">AI token</a></nav></div></header>
 <main class="w" id="main"></main></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog><div id="toast" popover="manual" role="status"></div>
 <script>{
-const API='https://n8n.automatx.io/webhook/automatx-content-page';
+const API='https://n8n.automatx.io/webhook/automatx-content-page',UP='https://n8n.automatx.io/webhook/automatx-content-upload';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const H=36e5,DAY=24*H,KL=8*H,NEED='（需要 AI token）',WRITES=5,KIND={im:'图文',vd:'视频'},WD='日一二三四五六';
 // Names come from n8n after login: this file is public, so no customer names here.
@@ -106,6 +106,8 @@ function state(p){
  if(p.ap)return p.lost||failed(p)?['no','需要检查']:['ok','已批准'];
  return['wait','待审核'];
 }
+// Only when the 3-day rule is on (off until the client agrees in writing). Same rule as in Make posts.
+const autoAt=p=>Math.max(p.at-3*DAY,(p.ready||0)+3*DAY),byItself=p=>S.auto&&!p.ad&&!p.fact&&p.ready&&autoAt(p)<p.at-2*H;
 const pend=()=>S.posts.filter(p=>state(p)[1]==='待审核').sort((a,b)=>a.at-b.at);
 const locked=p=>p.at<=now()||(!!p.ap&&p.at-now()<H);
 const chip=p=>{const s=state(p);return`<span class="st ${s[0]}">${s[1]}</span>`};
@@ -120,6 +122,9 @@ function head(){const n=pend();
 const span=t=>`${dm(t.at)} 至 ${dm(t.at+6*DAY)}`;
 const note=()=>wks().filter(open1).map(t=>`<div class="ask"><div><b>${span(t)}的主题，请在 ${dt(t.due)} 前确认</b><p>到时还没有回复，就当作您同意，我们会按这些主题制作。</p></div><button class="go" data-t="1">查看主题</button></div>`).join('');
 let TD={};
+// Ad-hoc form. Kept here so a redraw never loses what she typed.
+const DEF={loan:['fbl','tt','th'],trust:['fbt','ig']},blank=()=>({by:'own',title:'',cat:'loan',ty:'im',main:'',wish:'',ch:[...DEF.loan],at:Math.ceil((now()+36e5)/18e5)*18e5,file:null});let N=null;
+const rad=(n,v,on,t,off)=>`<label><input type="radio" name="${n}" value="${v}" ${on?'checked':''} ${off?'disabled':''}>${t}</label>`;
 const V={
 topics(){const w=wks();return w.length?w.map(t=>{const live=now()<t.due,d=TD[t.id]||{};
  return`<section class="wkt" data-id="${esc(t.id)}"><div class="bar"><div><h2>${span(t)}的主题</h2><span class="st ${t.ok?'ok':live?'wait':'ok'}">${t.ok?'已同意':live?'等您确认':'已自动同意'}</span></div></div>
@@ -131,9 +136,20 @@ topics(){const w=wks();return w.length?w.map(t=>{const live=now()<t.due,d=TD[t.i
 plan(){const m=wk,ws=S.posts.map(p=>mon(p.at)).concat(mon(now())),lo=Math.min(...ws),hi=Math.max(...ws);
  return note()+`<div class="bar"><div><button id="pv" aria-label="上一周" ${m<=lo?'disabled':''}>‹</button><h2>${dm(m)} 至 ${dm(m+6*DAY)}</h2><button id="nx" aria-label="下一周" ${m>=hi?'disabled':''}>›</button></div><p class="key">点一篇内容，就可以查看和修改</p></div>
  <div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=m+i*DAY,ps=S.posts.filter(p=>p.at>=d&&p.at<d+DAY).sort((a,b)=>a.at-b.at);
- return`<section class="day ${day0(now())===d?'now':''} ${ps.length?'':'off'}"><h3><span>周${WD[kl(d).getUTCDay()]}</span> <span>${kl(d).getUTCDate()}日</span></h3><div class="cs">${ps.map(p=>`<button class="card" data-o="${esc(p.id)}">${art(p)}<span class="t"><small>${tm(p.at)} · ${CAT[p.cat]}${KIND[p.ty]}</small><b>${esc(plain(p.title))}</b>${chip(p)}</span></button>`).join('')}</div></section>`}).join('')}</div>
- <p class="rule"><b>审核规则：</b>每一篇都要您批准，才会发布。发布前1小时，您还可以修改或取消。修改过的内容，需要再批准一次。</p>`},
-review(){const n=pend();return note()+(n.length?`<div class="list">${n.map(p=>`<div class="row">${art(p)}<div><b>${esc(plain(p.title))}</b><p>${dt(p.at)} 发布 · ${CAT[p.cat]}${KIND[p.ty]}</p><p class="${p.at-now()<=DAY?'due':''}">您批准后才会发布</p></div><button class="go" data-o="${esc(p.id)}">审核</button></div>`).join('')}</div>`:'<div class="none"><h2>没有等您审核的内容</h2><p>可以到“本周计划”查看已经排好的内容。</p></div>')},
+ return`<section class="day ${day0(now())===d?'now':''} ${ps.length?'':'off'}"><h3><span>周${WD[kl(d).getUTCDay()]}</span> <span>${kl(d).getUTCDate()}日</span></h3><div class="cs">${ps.map(p=>`<button class="card" data-o="${esc(p.id)}">${art(p)}<span class="t"><small>${tm(p.at)} · ${CAT[p.cat]}${KIND[p.ty]}${p.ad?' · 临时':''}</small><b>${esc(plain(p.title))}</b>${chip(p)}</span></button>`).join('')}</div></section>`}).join('')}</div>
+ <p class="rule"><b>审核规则：</b>${S.auto?'计划好的内容，发布前3天还没有回复，就当作您同意，会按时发布。临时发文和要您确认资料的内容，一定要您批准才会发布。':'每一篇都要您批准，才会发布。'}发布前1小时，您还可以修改或取消。修改过的内容，需要再批准一次。</p>`},
+review(){const n=pend();return note()+(n.length?`<div class="list">${n.map(p=>`<div class="row">${art(p)}<div><b>${esc(plain(p.title))}</b><p>${dt(p.at)} 发布 · ${CAT[p.cat]}${KIND[p.ty]}${p.ad?' · 临时':''}</p><p class="${p.at-now()<=DAY?'due':''}">${p.fact?'资料请您确认。':''}${byItself(p)?`${dt(autoAt(p))} 前没有回复，就会自动发布`:'您批准后才会发布'}</p></div><button class="go" data-o="${esc(p.id)}">审核</button></div>`).join('')}</div>`:'<div class="none"><h2>没有等您审核的内容</h2><p>可以到“本周计划”查看已经排好的内容。</p></div>')},
+adhoc(){N=N||blank();const ai=N.by==='ai',mine=S.posts.filter(p=>p.ad).sort((a,b)=>b.made-a.made).slice(0,8);
+ return`<div class="two"><form class="f" id="af" novalidate><h2>想发什么？</h2>
+ <div><span class="lb">图片或视频</span><div class="pick">${rad('by','own',!ai,'用我自己的（不需要 AI token）')}${rad('by','ai',ai,'请 AI 制作'+(S.aiMake?NEED:'（即将开放）'),!S.aiMake)}</div></div>
+ ${ai?`<div><span class="lb">图文还是视频？</span><div class="pick">${rad('ty','im',N.ty==='im','图文')}${rad('ty','vd',N.ty==='vd','视频')}</div></div>`:`<div><label for="nf">选文件</label><input type="file" id="nf" accept="image/jpeg,image/png,video/mp4,video/quicktime"><p class="key" id="nfn"></p></div>`}
+ <div><span class="lb">类别</span><div class="pick">${rad('cat','loan',N.cat==='loan','贷款')}${rad('cat','trust',N.cat==='trust','传承')}</div></div>
+ <div><label for="nt">主题</label><input id="nt" maxlength="40" value="${esc(N.title)}" placeholder="例如：换工作前，先看看贷款"><div id="w-nt"></div></div>
+ ${ai?`<div><label for="nw">想讲什么？可以不写</label><textarea id="nw" rows="3" maxlength="200" placeholder="例如：提醒大家先准备好文件">${esc(N.wish)}</textarea><div id="w-nw"></div></div>`:`<div><label for="nm">文案</label><textarea id="nm" rows="7" maxlength="2200">${esc(N.main)}</textarea><div id="w-nm"></div><p class="key">请不要写客户的名字或个人资料。</p></div>`}
+ <div><span class="lb">发布到</span><div class="pick">${Object.entries(PF).map(([k,v])=>`<label><input type="checkbox" name="nc" value="${k}" ${N.ch.includes(k)?'checked':''}>${v[1]} ${esc(W.acc[k])}</label>`).join('')}</div></div>
+ <div><label for="na">发布时间（马来西亚时间）</label><input type="datetime-local" id="na" value="${N.at?loc(N.at):''}" min="${loc(now())}"><div id="w-na"></div></div>
+ <button class="go" id="nb"></button><p class="key">这一步不会发布。下一步您可以查看和修改，按“批准”才会发布。</p></form>
+ <aside class="side"><h2>接下来会怎样</h2><ol>${(ai?['AI 写文案，做图片或视频，大约 1 至 2 小时。','做好后，会出现在“待审核”。','您查看，也可以修改。','您按“批准”，才会发布。']:['图片或视频先存进您的 AutomatX。','您查看，也可以修改文案。','您按“批准”，才会发布。']).map(x=>`<li>${x}</li>`).join('')}</ol>${mine.length?`<h3 style="margin-top:18px">您的临时发文</h3><div class="list" style="margin-top:8px">${mine.map(p=>`<button type="button" data-o="${esc(p.id)}" style="text-align:left">${esc(plain(p.title))}<br>${chip(p)} <span class="key">${dt(p.at)}</span></button>`).join('')}</div>`:''}</aside></div>`},
 summary(){const R=Object.entries(PF).map(([k,[c,f]])=>[c,f,esc(W.acc[k])]),D={loan:['周一、周五','周三、周六'],trust:['周二、周六','周四、周日']};
  return`<h2 style="margin-bottom:6px">每周 8 篇：贷款 4 篇，传承 4 篇</h2><p style="margin-bottom:16px">图文在中午 12 点发布，视频在晚上 8 点发布。</p>
  <table class="sum"><thead><tr><th>平台</th><th>主题</th><th>图文（中午12点）</th><th>视频（晚上8点）</th></tr></thead><tbody>${R.map(([c,p,n])=>`<tr class="${c}"><td><b>${p}</b><br>${n}</td><td><span class="tp">${CAT[c]}</span></td><td data-l="图文 12:00">${D[c][0]}</td><td data-l="视频 20:00">${D[c][1]}</td></tr>`).join('')}</tbody></table>
@@ -141,7 +157,7 @@ summary(){const R=Object.entries(PF).map(([k,[c,f]])=>[c,f,esc(W.acc[k])]),D={lo
 usage(){const l=[...S.used].sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));
  return`<div class="pair" style="margin-top:0"><div><h2>自己修改：不需要 AI token</h2><ul><li>自己打字修改文案</li><li>换平台</li><li>换日期和时间</li><li>批准或取消</li></ul></div><div><h2>请 AI 制作：需要 AI token</h2><ul><li>请 AI 换个写法</li><li>制作图文和视频</li></ul></div></div>
  <h2 style="margin:26px 0 8px">AI token 明细</h2>${l.length?`<table><thead><tr><th>日期</th><th>内容</th></tr></thead><tbody>${l.map(x=>`<tr><td>${dm(Date.parse(x.t))} ${tm(Date.parse(x.t))}</td><td>${esc(x.what)}</td></tr>`).join('')}</tbody></table>`:'<p>还没有记录。</p>'}<p class="key" style="margin-top:12px">余额和充值，请到 AutomatX 的 Settings → Billing 查看。</p>`}};
-function draw(){head();$('#main').innerHTML=V[tab]()}
+function draw(){head();$('#main').innerHTML=V[tab]();if(tab==='adhoc')nbits()}
 const warn=(r,f)=>r.length?`<div class="warn">这些字眼可能让账号受限，请先修改：<br>${r.map(x=>`<button type="button" data-fix="${esc(x.bad)}" data-f="${f}">${x.to?`“${esc(x.bad)}” 换成 “${esc(x.to)}”`:`删除 “${esc(x.bad)}”`}</button>`).join('')}</div>`:'';
 const F={main:['#c-main','#w-main'],tt:['#c-tt','#w-tt'],th:['#c-th','#w-th']},uses=f=>f==='main'?D.ch.some(c=>['fbl','fbt','ig'].includes(c)):D.ch.includes(f);
 function open(id){const p=find(id);if(!p)return;D={id,main:p.main,tt:p.tt||'',th:p.th||p.main,ch:[...p.ch],at:p.at};pop();if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
@@ -152,7 +168,7 @@ function pop(){const p=find(D.id),s=state(p),L=locked(p)||p.off,dis=L?'disabled'
  const why=p.off?'这篇已取消，不会发布。':s[1]==='已发布'?'这篇已经发布。要修改，请到社交平台上改。':s[1]==='有平台没发出'?'有一个平台没有发出，我们会检查。':s[1]==='没有发布'?'时间已过，还没批准，所以没有发布。要发布的话，请联系我们改时间。':locked(p)?'离发布不到1小时，不能再修改。':s[1]==='需要检查'?'这篇在发布系统里找不到，请再按一次批准。':!m?`${KIND[p.ty]==='视频'?'视频':'图片'}还在制作中。您可以先修改文案，做好后再批准。`:'';
  const media=m?m.type.startsWith('video')?`<video controls playsinline preload="metadata" src="${esc(m.url)}#t=2.2"></video>`:`<img src="${esc(m.url)}" alt="${esc(plain(p.title))}" style="width:100%;border-radius:14px;display:block">`:art(p);
  $('#dlg').innerHTML=`<div class="dt"><div><h2 id="dh">${esc(plain(p.title))}</h2>${chip(p)} <span class="key">${CAT[p.cat]}${KIND[p.ty]}</span></div><button data-a="close">关闭</button></div>
- <div class="db"><div class="big">${media}</div><div class="f">${why?`<p class="rule" style="margin:0">${why}</p>`:''}
+ <div class="db"><div class="big">${media}</div><div class="f">${why?`<p class="rule" style="margin:0">${why}</p>`:''}${p.fact&&!L?'<p class="rule" style="margin:0"><b>资料请您确认：</b>批准前，请看看文案里的资料对不对。</p>':''}
  ${L?'':'<div class="tok" style="margin:0"><span>自己修改：<b class="n">不需要 AI token</b></span></div>'}
  ${field('main','Facebook / Instagram 文案',9,dis)}${field('tt','TikTok 文案',3,dis)}${field('th','Threads 文案',5,dis)}
  <div><span class="lb">发布到</span><fieldset ${dis} style="border:0;padding:0;margin:0"><div class="pick">${Object.entries(PF).map(([k,v])=>`<label><input type="checkbox" name="dc" value="${k}" ${D.ch.includes(k)?'checked':''}>${v[1]} ${esc(W.acc[k])}</label>`).join('')}</div></fieldset></div>
@@ -177,6 +193,31 @@ async function act(action,d){if(busy||!D)return;const id=D.id;busy=true;bits();l
  busy=false;draw();toast(j.msg);if(!D||D.id!==id)return;
  if(!j.ok){const mine={...D};pop();if(find(id)&&!locked(find(id))){D=mine;for(const f in F)$(F[f][0]).value=D[f];document.querySelectorAll('[name=dc]').forEach(c=>c.checked=D.ch.includes(c.value));$('#d-at').value=loc(D.at);bits()}return}
  if(action==='ok'||action==='cancel')$('#dlg').close();else open(id)}
+// Ad-hoc: check the form, prepare the file, upload, then save as waiting.
+const val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
+function nbits(){const ai=N.by==='ai',lead=ai?3*H:6e5,late=!(N.at>now()+lead),bad=[N.title,ai?N.wish:N.main].some(t=>risk(t).length);
+ $('#w-nt').innerHTML=warn(risk(N.title),'title');if(ai)$('#w-nw').innerHTML=warn(risk(N.wish),'wish');else{$('#w-nm').innerHTML=warn(risk(N.main),'main');$('#nfn').textContent=N.file?'已选：'+N.file.name:'图片或视频都可以，最多 24 MB'}
+ $('#w-na').innerHTML=late?`<div class="warn">${ai?'AI 制作需要时间，请选3个小时以后的时间。':'请选10分钟以后的时间。'}</div>`:N.ch.length?'':'<div class="warn">请至少选一个平台。</div>';
+ const b=$('#nb');b.textContent=busy?'请稍等…':ai?'请 AI 制作'+NEED:'下一步：查看';b.disabled=busy||bad||late||!N.ch.length||!N.title.trim()||(!ai&&(!N.file||!N.main.trim()))}
+// Phones give big pictures: make a JPEG of at most 1440 wide, with cream edges when it is too tall or too wide for Instagram.
+async function pic(f){const i=await createImageBitmap(f),r=i.width/i.height,W0=r<.8?i.height*.8:i.width,H0=r>1.91?i.width/1.91:i.height,k=Math.min(1,1440/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.round(W0*k);c.height=Math.round(H0*k);
+ const x=c.getContext('2d');x.fillStyle='#FFF8E8';x.fillRect(0,0,c.width,c.height);x.drawImage(i,(c.width-i.width*k)/2,(c.height-i.height*k)/2,i.width*k,i.height*k);return new Promise((y,n)=>c.toBlob(b=>b?y(b):n(new Error('pic')),'image/jpeg',.9))}
+async function start(){if(busy)return;const d=N,own=d.by==='own';busy=true;nbits();const stop=m=>{busy=false;if(tab==='adhoc')nbits();toast(m)};
+ if(own&&!d.media){let f=d.file,vid=f.type.startsWith('video/');
+  if(!vid)try{f=await pic(f)}catch{return stop('打不开这张图片，请换 JPG 或 PNG。')}
+  if(f.size>24*1024*1024)return stop('文件太大，最多 24 MB。请换短一点的视频。');
+  toast('正在上传，请不要关闭页面…');const q=new FormData;q.append('login',LOGIN);q.append('file',f,vid?d.file.name:'picture.jpg');
+  try{const r=await(await fetch(UP,{method:'POST',body:q})).json();if(!r.ok)return stop(r.msg);d.media={url:r.url,type:r.type}}catch{return stop('上传不成功，请检查网络，再试一次。')}}
+ const had=new Set(S.posts.map(p=>p.id));let j;
+ try{j=await call('new','',{by:d.by,title:d.title,cat:d.cat,ty:d.ty,main:d.main,wish:d.wish,ch:d.ch,at:d.at,media:d.media})}catch{return stop('连接不到，不确定有没有保存。请重新打开页面看一看。')}
+ busy=false;if(!j.ok){draw();return toast(j.msg)}
+ N=null;draw();toast(j.msg);const p=S.posts.find(p=>!had.has(p.id));if(p&&own&&tab==='adhoc')open(p.id)}
+$('#main').addEventListener('input',e=>{const t=e.target;if(tab!=='adhoc'||!N)return;
+ if(t.id==='nt')N.title=t.value;else if(t.id==='nm')N.main=t.value;else if(t.id==='nw')N.wish=t.value;else if(t.id==='na')N.at=unloc(t.value);else if(t.name==='nc')N.ch=val('nc');else if(t.name==='ty')N.ty=t.value;
+ else if(t.id==='nf'){const f=t.files[0];N.media=null;N.file=null;if(f&&!/^(image\/|video\/(mp4|quicktime))/.test(f.type))toast('请选 JPG、PNG、MP4 或 MOV 文件。');else if(f)N.file=f}
+ else if(t.name==='cat'){N.cat=t.value;N.ch=[...DEF[t.value]];document.querySelectorAll('[name=nc]').forEach(c=>c.checked=N.ch.includes(c.value))}
+ else if(t.name==='by'){N.by=t.value;if(t.value==='ai')N.at=Math.max(N.at,Math.ceil((now()+4*H)/18e5)*18e5);return draw()}else return;nbits()});
+$('#main').addEventListener('submit',e=>{e.preventDefault();start()});
 const edits=()=>({main:D.main,tt:D.tt,th:D.th,ch:D.ch,at:D.at});
 let vs=[];
 async function vary(f){if(busy)return;const id=D.id,box=()=>D&&D.id===id&&$('#vs-'+f);busy=true;bits();box().innerHTML='<p class="key">AI 正在写，大约半分钟…</p>';let j;
@@ -194,7 +235,7 @@ const tid=e=>{const s=e.closest('.wkt');return s&&S.topics.find(t=>t.id===s.data
 $('#main').addEventListener('input',e=>{const t=tid(e.target);if(t)grab(t)});
 async function agree(t){if(busy)return;grab(t);const d=TD[t.id];busy=true;draw();let j;try{j=await call('topics',t.id,d)}catch{busy=false;draw();toast('连接不到，不确定有没有保存。请重新打开页面看一看。');return}
  busy=false;if(j.ok)delete TD[t.id];draw();toast(j.msg);if(j.ok)scrollTo(0,0)}
-$('#main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)location.hash='#topics';if(b.dataset.agree)return agree(tid(b));if(b.dataset.o)open(b.dataset.o);if(b.id==='pv'){wk-=7*DAY;draw()}if(b.id==='nx'){wk+=7*DAY;draw()}});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fix&&N){const f=b.dataset.f,x=risk(b.dataset.fix)[0];N[f]=N[f].replaceAll(b.dataset.fix,x?x.to:'');return draw()}if(b.dataset.t)location.hash='#topics';if(b.dataset.agree)return agree(tid(b));if(b.dataset.o)open(b.dataset.o);if(b.id==='pv'){wk-=7*DAY;draw()}if(b.id==='nx'){wk+=7*DAY;draw()}});
 $('#start').onclick=()=>{const p=pend()[0];if(p)open(p.id)};
 const route=()=>{const h=location.hash.slice(1);tab=Object.hasOwn(V,h)?h:'plan';if(LOGIN&&wk!==null)draw()};addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 // Login: AutomatX (the page around this one) hands over a locked note saying who is signed in. Only n8n can open it.
