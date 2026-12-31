@@ -199,7 +199,7 @@ $('#start').onclick=()=>{const p=pend()[0];if(p)open(p.id)};
 const route=()=>{const h=location.hash.slice(1);tab=Object.hasOwn(V,h)?h:'plan';if(LOGIN&&wk!==null)draw()};addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 // Login: AutomatX (the page around this one) hands over a locked note saying who is signed in. Only n8n can open it.
 // Before launch every blocked visit just says Coming Soon. Set to true when Preview lock goes off in n8n.
-const LAUNCHED=false;
+const LAUNCHED=true;
 const say=(a,b)=>{if(!LAUNCHED){console.info(a,b);a='即将推出';b='Coming Soon'}$('#gate').innerHTML=`<i></i><h1>${a}</h1><p>${b}</p>`;$('#gate').hidden=false;$('#app').hidden=true};
 let asks=0;const ask=()=>{if(LOGIN)return;if(asks++>12)return say('请从 AutomatX 打开','请在 AutomatX 左边的菜单，点 My Content。');try{parent.postMessage({message:'REQUEST_USER_DATA'},'*')}catch{}setTimeout(ask,900)};
 addEventListener('message',async e=>{const d=e.data||{};if(LOGIN||e.source!==parent||d.message!=='REQUEST_USER_DATA_RESPONSE'||typeof d.payload!=='string')return;LOGIN=d.payload;
